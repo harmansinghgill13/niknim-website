@@ -1,0 +1,13 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // images world-readable; only admins upload/delete
+    match /{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null &&
+        request.auth.token.email != null &&
+        request.auth.token.email.lower() in
+        firestore.get(/databases/(default)/documents/config/admins).data.emails;
+    }
+  }
+}

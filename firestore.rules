@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // admin = signed-in email listed in config/admins.emails (lowercase)
+    function isAdmin() {
+      return request.auth != null &&
+        request.auth.token.email != null &&
+        request.auth.token.email.lower() in
+        get(/databases/$(database)/documents/config/admins).data.emails;
+    }
+
+    // admin email list — readable (client checks it), admin-writable
+    match /config/{d} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // categories — everyone reads, admin writes
+    match /categories/{d} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // products — public reads published only; admins read/write all
+    match /products/{d} {
+      allow read: if isAdmin() || resource.data.status == 'published';
+      allow write: if isAdmin();
+    }
+
+    // blogs — public reads published only; admins read/write all
+    match /blogs/{d} {
+      allow read: if isAdmin() || resource.data.status == 'published';
+      allow write: if isAdmin();
+    }
+
+    // orders — any signed-in user can place; only admins read
+    match /orders/{d} {
+      allow create: if request.auth != null;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}
