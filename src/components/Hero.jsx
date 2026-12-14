@@ -42,7 +42,7 @@ export default function Hero() {
   const s = SLIDES[slide]
 
   return (
-    <section className="hero">
+    <section className="hero section-in" style={{ animationDelay: '0s' }}>
       <div className="hero-copy">
         <div key={`t${slide}`} className="hero-swap hero-swap-text">
           <span className="eyebrow">{s.eyebrow}</span>

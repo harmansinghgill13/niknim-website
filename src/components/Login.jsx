@@ -19,7 +19,7 @@ export default function Login({ onClose }) {
           <button className="auth-x" aria-label="Close" onClick={onClose}>×</button>
           <h3>{user.displayName || user.email}</h3>
           <p className="auth-sub">{isAdmin ? 'Admin access' : 'Signed in'}</p>
-          {isAdmin && <a className="btn btn-primary" href="#admin" onClick={onClose}>Admin panel</a>}
+          {isAdmin && <a className="btn btn-primary" href="#/admin" onClick={onClose}>Admin panel</a>}
           <button className="auth-google" onClick={logout}>Log out</button>
         </div>
       </div>

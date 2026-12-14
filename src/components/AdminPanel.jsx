@@ -1,13 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { collection, addDoc, updateDoc, deleteDoc, doc as fsDoc, onSnapshot, serverTimestamp } from 'firebase/firestore'
+import { collection, addDoc, updateDoc, deleteDoc, doc as fsDoc, onSnapshot, serverTimestamp, query, getDocs } from 'firebase/firestore'
 import { db } from '../lib/firebase.js'
 import { useAuth } from '../lib/AuthContext.jsx'
+import { COLORS, SIZES } from '../lib/catalog.js'
 
-const EMPTY_PRODUCT = { name: '', slug: '', description: '', price: '', discountPrice: '', category: '', stock: 'in', featured: false, status: 'published', badge: 'SALE', count: '' }
+const EMPTY_PRODUCT = { name: '', slug: '', description: '', price: '', discountPrice: '', category: '', colors: [], sizes: [], qty: '', stock: 'in', featured: false, status: 'published', badge: 'SALE', count: '' }
 const EMPTY_BLOG = { title: '', slug: '', excerpt: '', content: '', author: 'Kristin', category: '', tags: '', seoTitle: '', seoDesc: '', status: 'published' }
 const EMPTY_CAT = { name: '' }
 
 export const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+
+// qty drives stock status: 0 → out, ≤5 → low, else in
+export const stockFromQty = (q) => (Number(q) <= 0 ? 'out' : Number(q) <= 5 ? 'low' : 'in')
+const stockLabel = (s) => (s === 'out' ? 'Out of stock' : s === 'low' ? 'Low stock' : 'In stock')
 
 async function uploadImg(file) {
   // no file storage on free plan — compress the image and embed it in the Firestore doc as base64
@@ -83,7 +88,8 @@ export default function AdminPanel() {
     (s) => setBlogs(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
     (e) => setMsg({ kind: 'err', text: e.message })), [])
   useEffect(() => onSnapshot(collection(db, 'categories'),
-    (s) => setCats(s.docs.map((d) => ({ id: d.id, ...d.data() })))), [])
+    (s) => setCats(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+    (e) => setMsg({ kind: 'err', text: `Categories load failed: ${e.message}` })), [])
 
   if (!isAdmin) {
     return (
@@ -96,6 +102,11 @@ export default function AdminPanel() {
 
   const say = (kind, text) => setMsg({ kind, text })
   const ts = () => ({ updatedAt: serverTimestamp() })
+
+  const clearCollection = async (col) => {
+    const snap = await getDocs(query(collection(db, col)))
+    await Promise.all(snap.docs.map((d) => deleteDoc(fsDoc(db, col, d.id))))
+  }
 
   const addFiles = async (files, setter) => {
     setImgBusy(true)
@@ -117,9 +128,13 @@ export default function AdminPanel() {
       const price = Number(String(prod.price).replace(/[₹,]/g, '')) || 0
       const discountPrice = prod.discountPrice ? Number(String(prod.discountPrice).replace(/[₹,]/g, '')) : null
       const off = discountPrice && price > discountPrice ? `(${Math.round((1 - discountPrice / price) * 100)}% Off)` : ''
-      const data = { ...prod, slug, price, discountPrice, off, imgs: pImgs, img: pImgs[0] }
+      const colors = Array.isArray(prod.colors) ? prod.colors : []
+      const qty = prod.qty === '' || prod.qty == null ? null : Number(prod.qty)
+      const sizes = Array.isArray(prod.sizes) ? prod.sizes : []
+      const stock = qty == null ? (prod.stock || 'in') : stockFromQty(qty)
+      const data = { ...prod, slug, price, discountPrice, off, imgs: pImgs, img: pImgs[0], colors, sizes, qty, stock, color: colors[0] || prod.color || '' }
       if (editId) { await updateDoc(fsDoc(db, 'products', editId), { ...data, ...ts() }); say('ok', 'Product updated ✓') }
-      else { await addDoc(collection(db, 'products'), { ...data, createdAt: serverTimestamp() }); say('ok', 'Product added ✓ — live on site') }
+      else { await clearCollection('products'); await addDoc(collection(db, 'products'), { ...data, createdAt: serverTimestamp() }); say('ok', 'Product added ✓ — demo items removed, live on site') }
       setProd(EMPTY_PRODUCT); setPImgs([]); setPUrl(''); setEditId(null); if (pfile.current) pfile.current.value = ''
     } catch (ex) { say('err', ex.message) } finally { setBusy(false) }
   }
@@ -138,8 +153,8 @@ export default function AdminPanel() {
         await updateDoc(fsDoc(db, 'blogs', editId), { ...data, ...ts() })
         say('ok', data.status === 'published' ? 'Blog updated & published ✓' : 'Blog draft updated ✓')
       } else {
-        await addDoc(collection(db, 'blogs'), { ...data, createdAt: serverTimestamp(), publishedAt: data.status === 'published' ? serverTimestamp() : null })
-        say('ok', data.status === 'published' ? 'Blog published ✓ — live on site' : 'Blog saved as draft (hidden from public)')
+        await clearCollection('blogs'); await addDoc(collection(db, 'blogs'), { ...data, createdAt: serverTimestamp(), publishedAt: data.status === 'published' ? serverTimestamp() : null })
+        say('ok', data.status === 'published' ? 'Blog published ✓ — demo items removed, live on site' : 'Blog saved as draft ✓ — demo items removed')
       }
       setBlog(EMPTY_BLOG); setEditId(null); if (bfile.current) bfile.current.value = ''
     } catch (ex) { say('err', ex.message) } finally { setBusy(false) }
@@ -148,10 +163,19 @@ export default function AdminPanel() {
   const saveCat = async (e) => {
     e.preventDefault()
     setMsg(null)
+    const name = String(cat.name || '').trim()
+    if (!name) { say('err', 'Enter a category name'); return }
+    if (cats.some((c) => String(c.name || '').toLowerCase() === name.toLowerCase())) { say('err', 'Category already exists'); return }
+    setBusy(true)
     try {
-      await addDoc(collection(db, 'categories'), { name: cat.name, slug: slugify(cat.name), createdAt: serverTimestamp() })
+      await addDoc(collection(db, 'categories'), { name, slug: slugify(name), createdAt: serverTimestamp() })
       say('ok', 'Category added ✓'); setCat(EMPTY_CAT)
-    } catch (ex) { say('err', ex.message) }
+    } catch (ex) {
+      const m = String(ex?.message || ex)
+      say('err', /permission/i.test(m)
+        ? 'Permission denied — signed-in email must be in Firestore doc config/admins (add it in Firebase console)'
+        : m)
+    } finally { setBusy(false) }
   }
 
   const remove = async (col, id) => {
@@ -163,7 +187,8 @@ export default function AdminPanel() {
   const editProduct = (p) => {
     setProd({
       name: p.name || '', slug: p.slug || '', description: p.description || p.sub || '', price: p.price ?? '', discountPrice: p.discountPrice ?? '',
-      category: p.category || '', stock: p.stock || 'in', featured: !!p.featured, status: p.status || 'published', badge: p.badge || 'SALE', count: p.count || '',
+      category: p.category || '', colors: Array.isArray(p.colors) ? p.colors : (p.color ? [p.color] : []), sizes: Array.isArray(p.sizes) ? p.sizes : [],
+      qty: p.qty ?? '', stock: p.stock || 'in', featured: !!p.featured, status: p.status || 'published', badge: p.badge || 'SALE', count: p.count || '',
     })
     setPImgs(p.imgs?.length ? p.imgs : (p.img ? [p.img] : []))
     setEditId(p.id); setTab('products'); window.scrollTo(0, 0)
@@ -216,11 +241,40 @@ export default function AdminPanel() {
               <input list="catlist" value={prod.category} onChange={(e) => setProd({ ...prod, category: e.target.value })} placeholder="Chikankari" />
               <datalist id="catlist">{cats.map((c) => <option key={c.id} value={c.name} />)}</datalist>
             </label>
-            <label className="afield">Stock status
-              <select value={prod.stock} onChange={(e) => setProd({ ...prod, stock: e.target.value })}>
-                <option value="in">In stock</option><option value="low">Low stock</option><option value="out">Out of stock</option>
-              </select>
+            <label className="afield">Stock qty (auto status)
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <input type="number" min="0" value={prod.qty} placeholder="20" style={{ flex: 1 }}
+                  onChange={(e) => { const v = e.target.value; setProd({ ...prod, qty: v, stock: v === '' ? 'in' : stockFromQty(v) }) }} />
+                <span className="chip" style={{ background: prod.stock === 'out' ? '#EE5858' : prod.stock === 'low' ? '#E8A33D' : '#2DB224', color: '#fff', whiteSpace: 'nowrap' }}>{stockLabel(prod.stock)}</span>
+              </div>
             </label>
+            <div className="afield">Colors
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                {COLORS.map((c) => {
+                  const on = prod.colors.includes(c.name)
+                  return (
+                    <label key={c.name} className="acheck">
+                      <input type="checkbox" checked={on} onChange={() => setProd({ ...prod, colors: on ? prod.colors.filter((x) => x !== c.name) : [...prod.colors, c.name] })} />
+                      <span style={{ width: 12, height: 12, borderRadius: '50%', background: c.hex, display: 'inline-block' }} />
+                      {c.name}
+                    </label>
+                  )
+                })}
+              </div>
+            </div>
+            <div className="afield">Sizes
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                {SIZES.map((s) => {
+                  const on = prod.sizes.includes(s)
+                  return (
+                    <label key={s} className="acheck">
+                      <input type="checkbox" checked={on} onChange={() => setProd({ ...prod, sizes: on ? prod.sizes.filter((x) => x !== s) : [...prod.sizes, s] })} />
+                      {s}
+                    </label>
+                  )
+                })}
+              </div>
+            </div>
             <label className="afield">Badge
               <select value={prod.badge} onChange={(e) => setProd({ ...prod, badge: e.target.value })}>
                 <option>SALE</option><option>NEW</option><option value="">None</option>

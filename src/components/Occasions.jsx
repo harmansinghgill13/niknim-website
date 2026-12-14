@@ -21,7 +21,7 @@ export default function Occasions() {
   const { d, h, m, s } = useCountdown()
 
   return (
-    <section className="occasions px" id="occasions">
+    <section className="occasions px section-in" id="occasions" style={{ animationDelay: '1s' }}>
       <div className="occ-head">
         <div className="occ-left">
           <h2>Shop by occasion</h2>
@@ -32,22 +32,22 @@ export default function Occasions() {
             </span>
           </div>
         </div>
-        <a className="wlink" href="#">
+        <a className="wlink" href="#/shop">
           View all new occasion
           <svg viewBox="0 0 17 17" fill="none"><path d="M5 12l7-7M6 5h6v6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </a>
       </div>
       <div className="occ-grid">
         <div className="occ-col">
-          <img src="/occ-1.png" alt="Mehendi-ready looks" />
-          <img src="/occ-2.png" alt="Day-out everyday sets" />
+          <img src="/occ-1.png" alt="Mehendi-ready looks" onClick={() => { window.location.hash = '#bestsellers' }} />
+          <img src="/occ-2.png" alt="Day-out everyday sets" onClick={() => { window.location.hash = '#bestsellers' }} />
         </div>
-        <figure className="occ-mid">
+        <figure className="occ-mid" onClick={() => { window.location.hash = '#bestsellers' }}>
           <img src="/occ-main.png" alt="Festive wear for celebrations" />
         </figure>
         <div className="occ-col">
-          <img src="/occ-3.png" alt="Office-appropriate kurta sets" />
-          <img src="/occ-4.png" alt="Travel-friendly co-ord sets" />
+          <img src="/occ-3.png" alt="Office-appropriate kurta sets" onClick={() => { window.location.hash = '#bestsellers' }} />
+          <img src="/occ-4.png" alt="Travel-friendly co-ord sets" onClick={() => { window.location.hash = '#bestsellers' }} />
         </div>
       </div>
     </section>

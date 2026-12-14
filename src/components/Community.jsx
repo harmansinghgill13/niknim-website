@@ -76,7 +76,7 @@ export default function Community() {
   return (
     <>
       {/* reviews */}
-      <section className="reviews">
+      <section className="reviews section-in" style={{ animationDelay: '.15s' }}>
         <h2 className="ctitle">Customer reviews</h2>
         <div className="avatar-row">
           {REVIEWERS.map((r, i) => (
@@ -102,10 +102,15 @@ export default function Community() {
           </button>
         </div>
         <div className="rev-row" key={active}>
-          {[-1, 0, 1].map((k) => {
-            const r = at(k)
-            return (
-              <article key={r.name} className={k === 0 ? 'rev-card active rev-main' : 'rev-card rev-side'}>
+            {[-1, 0, 1].map((k) => {
+              const r = at(k)
+              const isCenter = k === 0
+              return (
+                <article
+                  key={r.name}
+                  className={`rev-card ${isCenter ? 'active rev-main' : 'rev-side'}`}
+                  onClick={() => !isCenter && setActive((a) => (a + k + REVIEWERS.length) % REVIEWERS.length)}
+                >
                 <i className="corner c-tl" /><i className="corner c-tr" /><i className="corner c-br" /><i className="corner c-bl" />
                 <div className="rev-head">
                   <h3>{r.name}</h3>
@@ -120,13 +125,13 @@ export default function Community() {
       </section>
 
       {/* journal */}
-      <section className="blog px" id="journal">
+      <section className="blog px section-in" id="journal" style={{ animationDelay: '1.15s' }}>
         <div className="sec-head">
           <div className="sec-title">
             <span className="eyebrow">Notes on style &amp; the everyday</span>
             <h2>The Niknim journal.</h2>
           </div>
-          <a className="wlink" href="#">
+          <a className="wlink" href="#journal">
             Explore the journal
             <svg viewBox="0 0 17 17" fill="none"><path d="M5 12l7-7M6 5h6v6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </a>
@@ -151,7 +156,7 @@ export default function Community() {
       </section>
 
       {/* perks */}
-      <section className="perks">
+      <section className="perks section-in" style={{ animationDelay: '1.3s' }}>
         {[
           { h: 'Fastest delivery', p: 'Delivery in 24/H', icon: <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />, extra: <><circle cx="7" cy="17.5" r="1.5" stroke="currentColor" strokeWidth="1.5" /><circle cx="17" cy="17.5" r="1.5" stroke="currentColor" strokeWidth="1.5" /></> },
           { h: '24 hours return', p: '100% money-back guarantee', icon: <path d="M4 12a8 8 0 0 1 13.7-5.7M20 12a8 8 0 0 1-13.7 5.7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />, extra: <path d="M17.5 3v4h-4M6.5 21v-4h4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /> },

@@ -2,7 +2,7 @@ export default function Features() {
   return (
     <>
       {/* promo + welcome offer */}
-      <section className="offer">
+      <section className="offer section-in" style={{ animationDelay: '.5s' }}>
         <figure className="offer-banner">
           <img src="/offer-banner.jpg.png" alt="Festive 3-piece sets for special occasions" />
           <div className="offer-shade" />
@@ -10,7 +10,7 @@ export default function Features() {
             <span className="eyebrow">For moments that matter</span>
             <h2>Dress up.<br />Slow down.</h2>
             <p>Beautiful sets for your not-so-everyday plans.</p>
-            <a className="barelink" href="#">
+            <a className="barelink" href="#/shop?category=3-Piece%20Sets">
               Explore 3-piece sets
               <svg viewBox="0 0 17 17" fill="none"><path d="M5 12l7-7M6 5h6v6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </a>
@@ -28,17 +28,17 @@ export default function Features() {
       </section>
 
       {/* just arrived */}
-      <section className="arrivals px" id="arrivals">
+      <section className="arrivals px section-in" id="arrivals" style={{ animationDelay: '.65s' }}>
         <div className="sec-head">
           <h2 className="arr-h2">Just arrived</h2>
-          <a className="wlink" href="#">
+          <a className="wlink" href="#arrivals">
             View all new arrivals
             <svg viewBox="0 0 17 17" fill="none"><path d="M5 12l7-7M6 5h6v6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </a>
         </div>
         <div className="arr-grid">
           <figure className="arr-hero">
-            <img src="/arrive-hero.png" alt="Fresh drops — new arrivals campaign" />
+            <video src="/arrive-hero.mp4" autoPlay loop muted playsInline />
           </figure>
           {[
             { title: 'The lilac Chikankari edit', img: '/arrive-lilac.png', swatch: '#B5A2C2' },
@@ -52,7 +52,7 @@ export default function Features() {
               </div>
               <div>
                 <h3>{a.title}</h3>
-                <a className="more" href="#">Explore the new edit &rarr;</a>
+                <a className="more" href="#/shop?badge=NEW">Explore the new edit &rarr;</a>
               </div>
               <div className="apreview">
                 <span className="swatch" style={{ background: a.swatch }} />
@@ -64,7 +64,7 @@ export default function Features() {
       </section>
 
       {/* story */}
-      <section className="story">
+      <section className="story section-in" style={{ animationDelay: '.8s' }}>
         <figure className="story-media">
           <img src="/story.png" alt="Close look at Chikankari embroidery" />
           <figcaption className="story-cap">
@@ -78,7 +78,7 @@ export default function Features() {
           <p>Since 2020, Niknim Creation has been your trusted destination for stylish Chikankari collections for women.</p>
           <span className="rule" />
           <p>We are wholesalers &amp; retailers. Explore our Chikankari collection and find the pieces that feel like you.</p>
-          <a className="wlink" href="#">
+          <a className="wlink" href="#bestsellers">
             Discover Niknim
             <svg viewBox="0 0 17 17" fill="none"><path d="M5 12l7-7M6 5h6v6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </a>

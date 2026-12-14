@@ -6,6 +6,8 @@ export default function SiteFooter() {
     <>
       {/* newsletter */}
       <section className="newsletter" id="newsletter">
+        <img src="/footer-deco-1.png" alt="" aria-hidden="true" className="news-deco news-deco-l" />
+        <img src="/footer-deco-2.png" alt="" aria-hidden="true" className="news-deco news-deco-r" />
         <div className="news-copy">
           <span className="tag">Niknim Journal</span>
           <h2>Get 10% off your first order</h2>
@@ -46,21 +48,21 @@ export default function SiteFooter() {
           <div className="f-col">
             <h4>Top Category</h4>
             <ul>
-              <li><a href="#">Chikankari</a></li>
-              <li><a href="#">Coord sets</a></li>
-              <li><a href="#">Kids Wear</a></li>
-              <li><a href="#">Single Long kurta</a></li>
-              <li><a href="#">Short kurta</a></li>
+              <li><a href="#/shop?category=Chikankari">Chikankari</a></li>
+              <li><a href="#/shop?category=Co-ord%20Sets">Coord sets</a></li>
+              <li><a href="#/shop?category=Kids%20Wear">Kids Wear</a></li>
+              <li><a href="#/shop?category=Kurtis">Single Long kurta</a></li>
+              <li><a href="#/shop?category=Short%20Kurta">Short kurta</a></li>
             </ul>
           </div>
           <div className="f-col">
             <h4>Quick Links</h4>
             <ul>
-              <li><a href="#">About Us</a></li>
-              <li><a href="#">Wishlist</a></li>
+              <li><a href="#/about">About Us</a></li>
+              <li><a href="#/wishlist">Wishlist</a></li>
               <li><a href="#">Track Order</a></li>
               <li><a href="#">Customer Support</a></li>
-              <li><a href="#">Blog</a></li>
+              <li><a href="#journal">Blog</a></li>
               <li><a href="#">FAQ</a></li>
             </ul>
           </div>
